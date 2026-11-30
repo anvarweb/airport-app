@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d91">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <title>PRM_Service — калькулятор рейсов</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --primary: #0b3d91;
+      --primary-dark: #082c69;
+      --accent: #1a7a3c;
+      --text: #17202b;
+      --muted: #5a6675;
+      --danger: #b3261e;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.5;
+      padding-bottom: 2rem;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.25rem 1rem;
+      text-align: center;
+    }
+    header h1 { font-size: 1.4rem; }
+    header p { font-size: 0.95rem; opacity: 0.9; margin-top: 0.25rem; }
+    main { max-width: 560px; margin: 0 auto; padding: 1rem; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-top: 1rem;
+      box-shadow: 0 2px 8px rgba(20, 40, 80, 0.08);
+    }
+    fieldset { border: none; margin-bottom: 1.25rem; }
+    legend, .field-label {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    input[type="datetime-local"], select {
+      width: 100%;
+      padding: 0.85rem;
+      font-size: 1.1rem;
+      border: 2px solid #c4cedb;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+    .radio-option, .check-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      border: 2px solid #c4cedb;
+      border-radius: 12px;
+      margin-top: 0.5rem;
+      cursor: pointer;
+      min-height: 56px;
+    }
+    .radio-option:has(input:checked), .check-option:has(input:checked) {
+      border-color: var(--primary);
+      background: #e8eefb;
+    }
+    input[type="radio"], input[type="checkbox"] { width: 1.5rem; height: 1.5rem; accent-color: var(--primary); }
+    .radio-option small, .radio-option span.option-code { display: block; color: var(--muted); font-size: 0.9rem; }
+    button#calc {
+      width: 100%;
+      padding: 1.1rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      min-height: 64px;
+    }
+    button#calc:active { background: #14632e; }
+    .error { color: var(--danger); font-weight: 700; margin-top: 0.75rem; }
+    #result[hidden] { display: none; }
+    .hero {
+      background: #e8f5ec;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .hero .label { font-weight: 700; }
+    .hero .time { font-size: 1.6rem; font-weight: 800; color: var(--accent); margin-top: 0.25rem; }
+    .hero .sub { color: var(--muted); font-size: 0.95rem; }
+    ol.timeline { list-style: none; }
+    ol.timeline li {
+      display: flex;
+      gap: 0.9rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #e3e8ef;
+    }
+    ol.timeline li:last-child { border-bottom: none; }
+    .step-time { font-weight: 800; min-width: 4.6rem; }
+    .step-title small { color: var(--muted); display: block; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>✈️ PRM_Service</h1>
+    <p>Калькулятор рейсов для маломобильных пассажиров</p>
+  </header>
+
+  <main>
+    <form id="form" class="card" aria-describedby="form-hint">
+      <p id="form-hint" class="field-label">Заполните данные — мы рассчитаем ваш план в аэропорту</p>
+
+      <fieldset>
+        <legend for="departure">Время вылета</legend>
+        <input type="datetime-local" id="departure" name="departure_time" required aria-required="true">
+      </fieldset>
+
+      <fieldset>
+        <legend id="trip-label">Тип рейса</legend>
+        <label class="radio-option">
+          <input type="radio" name="trip_type" value="domestic" checked aria-labelledby="trip-label">
+          <span><strong>Внутренний</strong><span class="option-code">по стране</span></span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="trip_type" value="international" aria-labelledby="trip-label">
+          <span><strong>Международный</strong><span class="option-code">за границу</span></span>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend id="mobility-label">Какая помощь нужна</legend>
+        <label class="radio-option">
+          <input type="radio" name="mobility_code" value="WCHR" checked aria-labelledby="mobility-label">
+          <span><strong>WCHR</strong><small>Коляска, могу ходить и по лестнице</small></span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="mobility_code" value="WCHS" aria-labelledby="mobility-label">
+          <span><strong>WCHS</strong><small>Коляска, не могу по лестнице</small></span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="mobility_code" value="WCHC" aria-labelledby="mobility-label">
+          <span><strong>WCHC</strong><small>Нужна помощь до кресла в самолёте</small></span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="mobility_code" value="BLND" aria-labelledby="mobility-label">
+          <span><strong>BLND</strong><small>Слепой или слабовидящий</small></span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="mobility_code" value="DEAF" aria-labelledby="mobility-label">
+          <span><strong>DEAF</strong><small>Глухой или слабослышащий</small></span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="mobility_code" value="DPNA" aria-labelledby="mobility-label">
+          <span><strong>DPNA</strong><small>Ментальные особенности</small></span>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend class="field-label">Дополнительно</legend>
+        <label class="check-option">
+          <input type="checkbox" id="luggage" name="has_luggage">
+          <span>Сдаю багаж</span>
+        </label>
+        <label class="check-option">
+          <input type="checkbox" id="online" name="online_checkin">
+          <span>Уже зарегистрирован(а) онлайн</span>
+        </label>
+      </fieldset>
+
+      <button type="submit" id="calc">Рассчитать рейс</button>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+
+    <section id="result" class="card" hidden aria-live="polite">
+      <div class="hero">
+        <p class="label">Приезжайте в аэропорт</p>
+        <p class="time" id="hero-time"></p>
+        <p class="sub" id="hero-sub"></p>
+      </div>
+      <h2 class="field-label">Ваш план</h2>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <footer>
+      Заявку на сопровождение PRM подавайте не позднее чем за 48 часов до вылета.
+      Расчёт рекомендательный — сверяйтесь с правилами авиакомпании.
+    </footer>
+  </main>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+    const errorBox = document.getElementById("error");
+
+    function fmt(iso) {
+      return new Date(iso).toLocaleString("ru-RU", {
+        day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.textContent = "";
+      const data = {
+        departure_time: new Date(document.getElementById("departure").value).toISOString(),
+        trip_type: form.elements.trip_type.value,
+        mobility_code: form.elements.mobility_code.value,
+        has_luggage: document.getElementById("luggage").checked,
+        online_checkin: document.getElementById("online").checked,
+      };
+      try {
+        const res = await fetch("/api/v1/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Ошибка расчёта");
+        }
+        render(await res.json());
+      } catch (err) {
+        result.hidden = true;
+        errorBox.textContent = err.message === "Failed to fetch"
+          ? "Нет связи с сервером. Проверьте интернет и попробуйте снова."
+          : err.message;
+      }
+    });
+
+    function render(data) {
+      document.getElementById("hero-time").textContent = fmt(data.recommended_arrival);
+      document.getElementById("hero-sub").textContent =
+        "за " + data.recommended_arrival_minutes_before + " минут до вылета · " + data.mobility_code;
+      const ol = document.getElementById("timeline");
+      ol.innerHTML = "";
+      for (const step of data.timeline) {
+        const li = document.createElement("li");
+        const t = document.createElement("span");
+        t.className = "step-time";
+        t.textContent = new Date(step.time).toLocaleTimeString("ru-RU", {
+          hour: "2-digit", minute: "2-digit"
+        });
+        const body = document.createElement("div");
+        body.className = "step-title";
+        body.textContent = step.title + " ";
+        const small = document.createElement("small");
+        small.textContent = fmt(step.time) + " · " + step.note;
+        body.appendChild(small);
+        li.appendChild(t);
+        li.appendChild(body);
+        ol.appendChild(li);
+      }
+      result.hidden = false;
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  </script>
+</body>
+</html>
