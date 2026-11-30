@@ -1,8 +1,6 @@
 from datetime import datetime, timedelta
 
 PRM_REQUEST_DEADLINE_HOURS = 48
-LUGGAGE_EXTRA_MINUTES = 15
-ONLINE_CHECKIN_DISCOUNT_MINUTES = 15
 MIN_ARRIVAL_BEFORE_MINUTES = 60
 
 TRIP_TYPES = {
@@ -56,8 +54,6 @@ def calculate_timeline(
     departure: datetime,
     trip_type: str,
     mobility_code: str,
-    has_luggage: bool = False,
-    online_checkin: bool = False,
 ) -> dict:
     if trip_type not in TRIP_TYPES:
         raise ValueError(f"Неизвестный тип рейса: {trip_type}")
@@ -67,13 +63,8 @@ def calculate_timeline(
     base = TRIP_TYPES[trip_type]
     extra = MOBILITY_CODES[mobility_code]["extra_minutes"]
 
-    arrival_offset = base["base_arrival"] + extra
-    if has_luggage:
-        arrival_offset += LUGGAGE_EXTRA_MINUTES
-    if online_checkin:
-        arrival_offset -= ONLINE_CHECKIN_DISCOUNT_MINUTES
     arrival_offset = max(
-        arrival_offset,
+        base["base_arrival"] + extra,
         max(base["security"] + 20, MIN_ARRIVAL_BEFORE_MINUTES),
     )
 

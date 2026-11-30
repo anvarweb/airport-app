@@ -16,23 +16,27 @@ def test_domestic_wchr_timeline():
     assert len(result["timeline"]) == 6
 
 
-def test_international_with_luggage_adds_time():
-    result = calculate_timeline(DEPARTURE, "international", "WCHC", has_luggage=True)
-    assert result["recommended_arrival_minutes_before"] == 130 + 60 + 15
-
-
-def test_online_checkin_reduces_time():
-    plain = calculate_timeline(DEPARTURE, "domestic", "DEAF")
-    online = calculate_timeline(DEPARTURE, "domestic", "DEAF", online_checkin=True)
+def test_international_wchc_needs_more_time():
+    domestic = calculate_timeline(DEPARTURE, "domestic", "WCHC")
+    international = calculate_timeline(DEPARTURE, "international", "WCHC")
+    assert international["recommended_arrival_minutes_before"] == 190
     assert (
-        plain["recommended_arrival_minutes_before"]
-        - online["recommended_arrival_minutes_before"]
-        == 15
+        international["recommended_arrival_minutes_before"]
+        > domestic["recommended_arrival_minutes_before"]
+    )
+
+
+def test_more_assistance_needs_more_time():
+    deaf = calculate_timeline(DEPARTURE, "domestic", "DEAF")
+    wchc = calculate_timeline(DEPARTURE, "domestic", "WCHC")
+    assert (
+        wchc["recommended_arrival_minutes_before"]
+        > deaf["recommended_arrival_minutes_before"]
     )
 
 
 def test_arrival_never_below_minimum():
-    result = calculate_timeline(DEPARTURE, "domestic", "DEAF", online_checkin=True)
+    result = calculate_timeline(DEPARTURE, "domestic", "DEAF")
     assert result["recommended_arrival_minutes_before"] >= 60
 
 

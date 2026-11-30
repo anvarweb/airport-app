@@ -60,7 +60,7 @@
       background: #fff;
       color: var(--text);
     }
-    .radio-option, .check-option {
+    .radio-option {
       display: flex;
       align-items: center;
       gap: 0.75rem;
@@ -71,11 +71,11 @@
       cursor: pointer;
       min-height: 56px;
     }
-    .radio-option:has(input:checked), .check-option:has(input:checked) {
+    .radio-option:has(input:checked) {
       border-color: var(--primary);
       background: #e8eefb;
     }
-    input[type="radio"], input[type="checkbox"] { width: 1.5rem; height: 1.5rem; accent-color: var(--primary); }
+    input[type="radio"] { width: 1.5rem; height: 1.5rem; accent-color: var(--primary); }
     .radio-option small, .radio-option span.option-code { display: block; color: var(--muted); font-size: 0.9rem; }
     button#calc {
       width: 100%;
@@ -171,18 +171,6 @@
         </label>
       </fieldset>
 
-      <fieldset>
-        <legend class="field-label">Дополнительно</legend>
-        <label class="check-option">
-          <input type="checkbox" id="luggage" name="has_luggage">
-          <span>Сдаю багаж</span>
-        </label>
-        <label class="check-option">
-          <input type="checkbox" id="online" name="online_checkin">
-          <span>Уже зарегистрирован(а) онлайн</span>
-        </label>
-      </fieldset>
-
       <button type="submit" id="calc">Рассчитать рейс</button>
       <p id="error" class="error" role="alert"></p>
     </form>
@@ -225,8 +213,6 @@
         departure_time: new Date(document.getElementById("departure").value).toISOString(),
         trip_type: form.elements.trip_type.value,
         mobility_code: form.elements.mobility_code.value,
-        has_luggage: document.getElementById("luggage").checked,
-        online_checkin: document.getElementById("online").checked,
       };
       try {
         const res = await fetch("/api/v1/calculate", {

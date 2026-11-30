@@ -19,13 +19,11 @@ def test_calculate_ok():
             "departure_time": "2025-07-01T12:00:00",
             "trip_type": "domestic",
             "mobility_code": "WCHR",
-            "has_luggage": True,
-            "online_checkin": False,
         },
     )
     assert res.status_code == 200
     body = res.json()
-    assert body["recommended_arrival_minutes_before"] == 145
+    assert body["recommended_arrival_minutes_before"] == 130
     assert body["trip_label"] == "Внутренний рейс"
     assert len(body["timeline"]) == 6
 
