@@ -19,7 +19,8 @@ app/
   schemas.py           Pydantic-схемы запроса и ответа
   main.py              FastAPI-приложение
   routers/calculator.py  POST /api/v1/calculate
-  static/              PWA-интерфейс (index.html, manifest, service worker, иконка)
+  static/              PWA-интерфейс (index.html, manifest, service worker)
+  static/img/          логотип и иконки приложения, фон PRM-лаунжа
 tests/                 pytest: логика калькулятора и API
 ```
 
@@ -71,6 +72,12 @@ docker run -p 8000:8000 prm-service
 pytest
 ruff check app tests
 ```
+
+## Фирменный стиль
+
+Логотип (символ маломобильного пассажира) вырезан из вывески зоны PRM, фон шапки —
+фотография дверей PRM-лаунжа. Гамма интерфейса повторяет вывеску: тёмный графит,
+тёплый беж, бронзовый акцент.
 
 ## Настройка
 

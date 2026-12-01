@@ -1,5 +1,13 @@
-const CACHE = "prm-service-v1";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
+const CACHE = "prm-service-v2";
+const SHELL = [
+  "/",
+  "/index.html",
+  "/manifest.webmanifest",
+  "/img/icon-192.png",
+  "/img/icon-512.png",
+  "/img/favicon-64.png",
+  "/img/bg-lounge.jpg",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
