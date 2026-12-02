@@ -1,4 +1,4 @@
-const CACHE = "prm-service-v4";
+const CACHE = "prm-service-v5";
 const SHELL = [
   "/",
   "/index.html",
