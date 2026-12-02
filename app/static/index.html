@@ -63,7 +63,7 @@
       top: 30vh; left: -50vw; opacity: 0.3; width: 90vw; height: 90vw;
     }
 
-    .wrap { max-width: 440px; margin: 0 auto; padding: 0 20px calc(120px + env(safe-area-inset-bottom)); }
+    .wrap { max-width: 440px; margin: 0 auto; padding: 0 20px calc(150px + env(safe-area-inset-bottom)); }
 
     /* Шапка */
     header { padding: calc(18px + env(safe-area-inset-top)) 0 6px; display: flex; align-items: center; gap: 13px; }
@@ -214,16 +214,24 @@
     .line-item .meta { display: block; font-size: 0.73rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
     .line-item .cost { font-weight: 800; white-space: nowrap; color: var(--text); }
 
-    /* Итоговая панель — липкая снизу */
-    .total-bar {
+    /* Нижняя панель действий — всегда под рукой */
+    .action-bar {
       position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      width: min(calc(100% - 40px), 400px);
+      bottom: 0; width: 100%; max-width: 440px; z-index: 50;
+      padding: 10px 20px calc(16px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(7,10,18,0) 0%, rgba(7,10,18,0.88) 45%, #070A12 100%);
+      pointer-events: none;
+    }
+    .action-bar > * { pointer-events: auto; }
+    .action-bar .cta { margin: 0; }
+
+    /* Итог смены внутри нижней панели */
+    .total-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 18px 22px; border-radius: 24px;
+      margin-bottom: 12px; padding: 14px 18px; border-radius: 20px;
       background: rgba(13, 17, 28, 0.82); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
       border: 1px solid var(--stroke-bright);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
       animation: fadeUp 0.3s ease;
     }
     .total-bar .tag { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
@@ -308,7 +316,6 @@
           </select>
         </fieldset>
 
-        <button type="submit" class="cta" id="calc">Рассчитать рейс</button>
         <p id="error" class="error" role="alert"></p>
       </form>
 
@@ -392,7 +399,6 @@
           <div id="hourly-list"></div>
         </fieldset>
 
-        <button type="submit" class="cta amber" id="calc-pay">Рассчитать оплату</button>
         <p id="pay-error" class="error" role="alert"></p>
       </form>
 
@@ -404,18 +410,26 @@
     <footer>PRM_Service · расчёт рекомендательный — сверяйтесь с правилами авиакомпании</footer>
   </div>
 
-  <!-- Липкая панель итога -->
-  <div class="total-bar" id="total-bar" hidden>
-    <div class="sum-wrap">
-      <p class="tag">Итого за смену</p>
-      <p class="sum" id="pay-sum"></p>
-      <p class="net" id="pay-net"></p>
+  <!-- Нижняя панель: главные кнопки всегда видны -->
+  <div class="action-bar">
+    <div id="plan-actions">
+      <button type="submit" form="form" class="cta" id="calc">Рассчитать рейс</button>
     </div>
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="17" rx="4"/>
-      <path d="M8 2.5v3M16 2.5v3M3 9.5h18"/>
-      <path d="m9.5 14.5 1.8 1.8 3.6-3.6"/>
-    </svg>
+    <div id="pay-actions" hidden>
+      <div class="total-bar" id="total-bar" hidden>
+        <div class="sum-wrap">
+          <p class="tag">Итого за смену</p>
+          <p class="sum" id="pay-sum"></p>
+          <p class="net" id="pay-net"></p>
+        </div>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="4"/>
+          <path d="M8 2.5v3M16 2.5v3M3 9.5h18"/>
+          <path d="m9.5 14.5 1.8 1.8 3.6-3.6"/>
+        </svg>
+      </div>
+      <button type="submit" form="pay-form" class="cta amber" id="calc-pay">Рассчитать оплату</button>
+    </div>
   </div>
 
   <script>
@@ -495,12 +509,16 @@
     const btnPay = document.getElementById("btn-pay");
     const tabPlan = document.getElementById("tab-plan");
     const tabPay = document.getElementById("tab-pay");
+    const planActions = document.getElementById("plan-actions");
+    const payActions = document.getElementById("pay-actions");
 
     function selectTab(pay) {
       btnPlan.setAttribute("aria-selected", String(!pay));
       btnPay.setAttribute("aria-selected", String(pay));
       tabPlan.hidden = pay;
       tabPay.hidden = !pay;
+      planActions.hidden = pay;
+      payActions.hidden = !pay;
     }
 
     btnPlan.addEventListener("click", () => selectTab(false));
