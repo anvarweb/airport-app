@@ -1,1 +1,0 @@
-Images, maps, diagrams.

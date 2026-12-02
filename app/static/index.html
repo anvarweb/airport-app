@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1216">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/img/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="/img/icon-192.png">
+  <title>PRM_Service — калькулятор рейсов</title>
+  <style>
+    :root {
+      --bg: #0f1216;
+      --panel: #161b22;
+      --panel-2: #1d242e;
+      --border: #2a323e;
+      --text: #eef2f7;
+      --muted: #97a2b1;
+      --amber: #f5b942;
+      --amber-dark: #d99e2b;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --red: #f87171;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(1200px 500px at 50% -200px, #1c2531 0%, var(--bg) 60%);
+      color: var(--text);
+      font-size: 19px;
+      line-height: 1.55;
+      padding-bottom: 3rem;
+      min-height: 100vh;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 1rem 1.1rem;
+    }
+    .top .logo { width: 46px; height: 46px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.5); }
+    .top h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.02em; }
+    .top p { font-size: 0.85rem; color: var(--muted); margin-top: 0.05rem; }
+    .hero-badge {
+      margin: 0.4rem 1.1rem 0;
+      background: linear-gradient(135deg, #1a2330 0%, #141a22 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      display: flex;
+      gap: 0.9rem;
+      align-items: center;
+    }
+    .hero-badge .pulse {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.15);
+      flex-shrink: 0;
+    }
+    .hero-badge strong { font-size: 0.95rem; }
+    .hero-badge small { color: var(--muted); display: block; font-size: 0.8rem; }
+    main { max-width: 600px; margin: 0 auto; padding: 0.9rem 1.1rem; }
+    .switch {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 4px;
+      margin-top: 1rem;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      min-height: 52px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--panel-2);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin-top: 1rem;
+    }
+    fieldset { border: none; margin-bottom: 1.3rem; }
+    .q {
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+    .q small { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-top: 0.1rem; }
+    input[type="datetime-local"], input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 0.95rem;
+      font-size: 1.15rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel-2);
+      color: var(--text);
+      color-scheme: dark;
+    }
+    input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.95rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      margin-top: 0.55rem;
+      cursor: pointer;
+      min-height: 62px;
+      background: var(--panel-2);
+    }
+    .choice:has(input:checked) {
+      border-color: var(--amber);
+      background: #241f12;
+      box-shadow: 0 0 0 1px var(--amber);
+    }
+    .choice input[type="radio"], .chip input { accent-color: var(--amber); }
+    .choice input[type="radio"] { width: 1.35rem; height: 1.35rem; flex-shrink: 0; }
+    .choice .code {
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: #2a323e;
+      border-radius: 8px;
+      padding: 0.2rem 0.55rem;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+    .choice:has(input:checked) .code { background: var(--amber); color: #1a1408; }
+    .choice .desc { font-size: 0.92rem; color: var(--muted); }
+    button#calc {
+      width: 100%;
+      padding: 1.15rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #06220f;
+      background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      min-height: 66px;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
+    }
+    button#calc:active { transform: translateY(1px); }
+    .error { color: var(--red); font-weight: 700; margin-top: 0.75rem; font-size: 0.95rem; }
+    #result[hidden], .tab-panel[hidden], #pay-result[hidden] { display: none; }
+    .depart-card {
+      background: linear-gradient(135deg, #26301c 0%, #1a2014 100%);
+      border: 1px solid #3d4a2a;
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+    .depart-card .label { color: #b6c99a; font-size: 0.9rem; font-weight: 700; }
+    .depart-card .time { font-size: 1.55rem; font-weight: 800; color: #b7f4c8; line-height: 1.2; }
+    .depart-card .sub { color: #8a9b78; font-size: 0.85rem; }
+    .step {
+      display: flex;
+      gap: 0.9rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.6rem;
+    }
+    .step:last-child { margin-bottom: 0; }
+    .step .badge {
+      flex-shrink: 0;
+      width: 62px;
+      text-align: center;
+      background: #232b36;
+      border-radius: 12px;
+      padding: 0.45rem 0;
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--amber);
+      align-self: flex-start;
+    }
+    .step .t { font-weight: 700; font-size: 0.98rem; }
+    .step small { color: var(--muted); font-size: 0.83rem; display: block; }
+    footer { text-align: center; color: var(--muted); font-size: 0.83rem; margin-top: 1.6rem; padding: 0 1rem; }
+    .pay-head { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.2rem; }
+    .pay-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.6rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-2);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0 0.4rem 0.5rem 0;
+      min-height: 48px;
+    }
+    .chip:has(input:checked) { border-color: var(--amber); background: #241f12; }
+    .chip input { width: 1.2rem; height: 1.2rem; }
+    .chip .price { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+    .row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+      margin-top: 0.6rem;
+    }
+    .row select {
+      flex: 1;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-2);
+      color: var(--text);
+      color-scheme: dark;
+    }
+    .row input { max-width: 110px; }
+    .row button {
+      padding: 0 1.1rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--amber);
+      color: #1a1408;
+      font-weight: 800;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+    .added {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .added .cost { font-weight: 800; color: var(--amber); }
+    .total-bar {
+      position: sticky;
+      bottom: 0.8rem;
+      margin-top: 1rem;
+      background: linear-gradient(135deg, #26301c 0%, #1a2014 100%);
+      border: 1px solid #3d4a2a;
+      border-radius: 18px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -4px 30px rgba(0,0,0,0.45);
+    }
+    .total-bar .sum { font-size: 1.4rem; font-weight: 800; color: #b7f4c8; }
+    .total-bar .net { color: #8a9b78; font-size: 0.83rem; }
+    .total-bar .tag { color: #b6c99a; font-size: 0.85rem; font-weight: 700; }
+    .line-item { display: flex; justify-content: space-between; gap: 0.8rem; padding: 0.65rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .line-item:last-child { border-bottom: none; }
+    .line-item .cost { font-weight: 800; color: var(--amber); white-space: nowrap; }
+    .line-item .meta { color: var(--muted); font-size: 0.83rem; display: block; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <img class="logo" src="/img/icon-192.png" alt="Логотип PRM_Service" width="46" height="46">
+    <div>
+      <h1>PRM_Service</h1>
+      <p>Центр обеспечения мобильности пассажиров</p>
+    </div>
+  </div>
+
+  <div class="hero-badge">
+    <span class="pulse" aria-hidden="true"></span>
+    <div>
+      <strong>Помощь маломобильным пассажирам</strong>
+      <small>Заявка PRM — не позднее 48 часов до вылета</small>
+    </div>
+  </div>
+
+  <main>
+    <nav class="switch" role="tablist" aria-label="Разделы">
+      <button type="button" class="tab-btn" role="tab" id="btn-plan" aria-selected="true" aria-controls="tab-plan">🧭 План рейса</button>
+      <button type="button" class="tab-btn" role="tab" id="btn-pay" aria-selected="false" aria-controls="tab-pay">💰 Оплата</button>
+    </nav>
+
+    <div id="tab-plan" class="tab-panel" role="tabpanel" aria-labelledby="btn-plan">
+      <form id="form" class="card">
+        <fieldset>
+          <span class="q" id="d-label">Когда вылет? <small>Время вылета вашего рейса</small></span>
+          <input type="datetime-local" id="departure" name="departure_time" required aria-required="true" aria-labelledby="d-label">
+        </fieldset>
+
+        <fieldset>
+          <span class="q" id="trip-label">Куда летим? <small>Тип рейса</small></span>
+          <label class="choice">
+            <input type="radio" name="trip_type" value="domestic" checked aria-labelledby="trip-label">
+            <span class="code">ВВЛ</span>
+            <span class="desc">Внутренний рейс</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="trip_type" value="international" aria-labelledby="trip-label">
+            <span class="code">МВЛ</span>
+            <span class="desc">Международный рейс</span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <span class="q" id="mobility-label">Какая помощь нужна? <small>Код мобильности IATA</small></span>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="WCHR" checked aria-labelledby="mobility-label">
+            <span class="code">WCHR</span>
+            <span class="desc">Ромео — хожу, нужна коляска на дистанции</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="WCHS" aria-labelledby="mobility-label">
+            <span class="code">WCHS</span>
+            <span class="desc">Сиера — не поднимаюсь по лестнице</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="WCHC" aria-labelledby="mobility-label">
+            <span class="code">WCHC</span>
+            <span class="desc">Чарли — нужна помощь до кресла в салоне</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="BLND" aria-labelledby="mobility-label">
+            <span class="code">BLND</span>
+            <span class="desc">Слабовидящий пассажир</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="DEAF" aria-labelledby="mobility-label">
+            <span class="code">DEAF</span>
+            <span class="desc">Глухой или слабослышащий</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="DPNA" aria-labelledby="mobility-label">
+            <span class="code">DPNA</span>
+            <span class="desc">Расстройства интеллекта</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="WCMP" aria-labelledby="mobility-label">
+            <span class="code">WCMP</span>
+            <span class="desc">МП — помощь с перемещением</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="WCBD" aria-labelledby="mobility-label">
+            <span class="code">WCBD</span>
+            <span class="desc">БД — помощь до борта судна</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mobility_code" value="STCR" aria-labelledby="mobility-label">
+            <span class="code">STCR</span>
+            <span class="desc">Носилки</span>
+          </label>
+        </fieldset>
+
+        <button type="submit" id="calc">Рассчитать рейс</button>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+
+      <section id="result" class="card" hidden aria-live="polite">
+        <div class="depart-card">
+          <div>
+            <p class="label">Приезжайте в аэропорт</p>
+            <p class="time" id="hero-time"></p>
+            <p class="sub" id="hero-sub"></p>
+          </div>
+        </div>
+        <div id="timeline"></div>
+      </section>
+    </div>
+
+    <section id="tab-pay" class="tab-panel" role="tabpanel" aria-labelledby="btn-pay" hidden>
+      <form id="pay-form" class="card">
+        <p class="pay-head">Оплата смены</p>
+        <p class="pay-sub">Тарифы центра PRM · «на руки» −13%</p>
+
+        <fieldset>
+          <label class="q" for="salary-rate">Месячная ставка <small>₽ в месяц</small></label>
+          <input type="number" id="salary-rate" value="40000" min="1" step="1" inputmode="numeric">
+        </fieldset>
+
+        <fieldset>
+          <span class="q" id="ft-label">Рейс <small>Направление и стоянка, отметьте пассажиров</small></span>
+          <div class="row" style="margin-top:0">
+            <select id="flight-type" aria-labelledby="ft-label">
+              <option value="domestic">ВВЛ — внутренний</option>
+              <option value="international">МВЛ — международный</option>
+            </select>
+            <select id="stand" aria-labelledby="ft-label">
+              <option value="field">Поле · амбулифт</option>
+              <option value="bridge">Телетрап</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;margin-top:0.6rem" id="passenger-chips">
+            <label class="chip"><input type="checkbox" value="WCHR">WCHR</label>
+            <label class="chip"><input type="checkbox" value="WCHS">WCHS</label>
+            <label class="chip"><input type="checkbox" value="WCHC">WCHC</label>
+            <label class="chip"><input type="checkbox" value="DEAF">DEAF</label>
+            <label class="chip"><input type="checkbox" value="BLND">BLND</label>
+            <label class="chip"><input type="checkbox" value="DPNA">DPNA</label>
+            <label class="chip"><input type="checkbox" value="WCMP">WCMP</label>
+            <label class="chip"><input type="checkbox" value="WCBD">WCBD</label>
+            <label class="chip"><input type="checkbox" value="STCR">STCR</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <span class="q" id="fx-label">Фиксированные задачи <small>Нажмите, чтобы добавить</small></span>
+          <div style="display:flex;flex-wrap:wrap" id="fixed-chips">
+            <label class="chip"><input type="checkbox" value="Стойка регистрации">Стойка регистрации <span class="price">211 ₽</span></label>
+            <label class="chip"><input type="checkbox" value="Бортаптечки">Бортаптечки <span class="price">211 ₽</span></label>
+            <label class="chip"><input type="checkbox" value="Груз 200">Груз 200 <span class="price">6556 ₽</span></label>
+            <label class="chip"><input type="checkbox" value="Парковка, Привокзалка">Парковка, Привокзалка <span class="price">423 ₽</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <span class="q" id="hl-label">Временные задачи <small>423 ₽/час · бригадирские 424 ₽/час</small></span>
+          <div class="row" style="margin-top:0">
+            <select id="hourly-task" aria-labelledby="hl-label">
+              <option>Сбор колясок</option>
+              <option>Помощь пассажирам</option>
+              <option>Отказ</option>
+              <option>Бригадирские задачи</option>
+            </select>
+            <input type="number" id="hourly-minutes" placeholder="мин" min="1" step="1" inputmode="numeric" aria-label="Минуты">
+            <button type="button" id="add-hourly" aria-label="Добавить задачу">+</button>
+          </div>
+          <div id="hourly-list"></div>
+        </fieldset>
+
+        <button type="submit" id="calc-pay" style="background:linear-gradient(180deg,var(--amber) 0%,var(--amber-dark) 100%);color:#1a1408;box-shadow:0 6px 20px rgba(245,185,66,0.25)">Рассчитать оплату</button>
+        <p id="pay-error" class="error" role="alert"></p>
+      </form>
+
+      <section id="pay-result" class="card" hidden aria-live="polite">
+        <div id="pay-items"></div>
+        <div class="total-bar">
+          <div>
+            <p class="tag">Итого за смену</p>
+            <p class="sum" id="pay-sum"></p>
+            <p class="net" id="pay-net"></p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <footer>
+      PRM_Service · Расчёт рекомендательный — сверяйтесь с правилами авиакомпании
+    </footer>
+  </main>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+    const errorBox = document.getElementById("error");
+
+    function fmt(iso) {
+      return new Date(iso).toLocaleString("ru-RU", {
+        day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.textContent = "";
+      const data = {
+        departure_time: new Date(document.getElementById("departure").value).toISOString(),
+        trip_type: form.elements.trip_type.value,
+        mobility_code: form.elements.mobility_code.value,
+      };
+      try {
+        const res = await fetch("/api/v1/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Ошибка расчёта");
+        }
+        render(await res.json());
+      } catch (err) {
+        result.hidden = true;
+        errorBox.textContent = err.message === "Failed to fetch"
+          ? "Нет связи с сервером. Проверьте интернет и попробуйте снова."
+          : err.message;
+      }
+    });
+
+    function render(data) {
+      document.getElementById("hero-time").textContent = fmt(data.recommended_arrival);
+      document.getElementById("hero-sub").textContent =
+        "за " + data.recommended_arrival_minutes_before + " минут до вылета · код " + data.mobility_code;
+      const box = document.getElementById("timeline");
+      box.innerHTML = "";
+      for (const step of data.timeline) {
+        const div = document.createElement("div");
+        div.className = "step";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = new Date(step.time).toLocaleTimeString("ru-RU", {
+          hour: "2-digit", minute: "2-digit"
+        });
+        const body = document.createElement("div");
+        body.className = "t";
+        body.textContent = step.title;
+        const small = document.createElement("small");
+        small.textContent = fmt(step.time) + " · " + step.note;
+        body.appendChild(small);
+        div.appendChild(badge);
+        div.appendChild(body);
+        box.appendChild(div);
+      }
+      result.hidden = false;
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const btnPlan = document.getElementById("btn-plan");
+    const btnPay = document.getElementById("btn-pay");
+    const tabPlan = document.getElementById("tab-plan");
+    const tabPay = document.getElementById("tab-pay");
+
+    function selectTab(pay) {
+      btnPlan.setAttribute("aria-selected", String(!pay));
+      btnPay.setAttribute("aria-selected", String(pay));
+      tabPlan.hidden = pay;
+      tabPay.hidden = !pay;
+    }
+
+    btnPlan.addEventListener("click", () => selectTab(false));
+    btnPay.addEventListener("click", () => selectTab(true));
+
+    const payForm = document.getElementById("pay-form");
+    const payError = document.getElementById("pay-error");
+    const payResult = document.getElementById("pay-result");
+
+    function selectedPassengerCodes() {
+      return Array.from(document.querySelectorAll("#passenger-chips input:checked")).map((el) => el.value);
+    }
+
+    function selectedFixedTasks() {
+      return Array.from(document.querySelectorAll("#fixed-chips input:checked")).map((el) => el.value);
+    }
+
+    document.getElementById("add-hourly").addEventListener("click", () => {
+      const sel = document.getElementById("hourly-task");
+      const mins = document.getElementById("hourly-minutes");
+      if (!mins.value || Number(mins.value) <= 0) return;
+      const wrap = document.createElement("div");
+      wrap.className = "added";
+      wrap.dataset.task = sel.value;
+      wrap.dataset.minutes = mins.value;
+      wrap.innerHTML = "<span>" + sel.value + " — " + mins.value + " мин</span><span class='cost'>✕</span>";
+      wrap.addEventListener("click", () => wrap.remove());
+      document.getElementById("hourly-list").appendChild(wrap);
+      mins.value = "";
+    });
+
+    function fmtMoney(v) {
+      return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(v) + " ₽";
+    }
+
+    payForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      payError.textContent = "";
+      payResult.hidden = true;
+      const codes = selectedPassengerCodes();
+      const hourlyWraps = Array.from(document.querySelectorAll("#hourly-list .added"));
+      const data = {
+        salary_rate: Number(document.getElementById("salary-rate").value) || 40000,
+        flights: codes.length
+          ? [{
+              flight_type: document.getElementById("flight-type").value,
+              stand: document.getElementById("stand").value,
+              passenger_codes: codes,
+            }]
+          : [],
+        fixed_tasks: selectedFixedTasks(),
+        hourly_tasks: hourlyWraps.map((w) => ({ task: w.dataset.task, minutes: Number(w.dataset.minutes) })),
+      };
+      try {
+        const res = await fetch("/api/v1/payroll", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Ошибка расчёта");
+        }
+        renderPayroll(await res.json());
+      } catch (err) {
+        payError.textContent = err.message;
+      }
+    });
+
+    function renderPayroll(data) {
+      const list = document.getElementById("pay-items");
+      list.innerHTML = "";
+      for (const f of data.flights) {
+        const li = document.createElement("div");
+        li.className = "line-item";
+        li.innerHTML = "<span>" + f.flight_label + " · " + f.stand_label +
+          "<span class='meta'>" + f.passenger_code + " " + f.passenger_name + " · кат. " + f.category + " · ×" + f.coefficient + "</span></span>" +
+          "<span class='cost'>" + fmtMoney(f.tariff) + "</span>";
+        list.appendChild(li);
+      }
+      for (const t of data.fixed_tasks) {
+        const li = document.createElement("div");
+        li.className = "line-item";
+        li.innerHTML = "<span>" + t.task + "</span><span class='cost'>" + fmtMoney(t.price) + "</span>";
+        list.appendChild(li);
+      }
+      for (const t of data.hourly_tasks) {
+        const li = document.createElement("div");
+        li.className = "line-item";
+        li.innerHTML = "<span>" + t.task + "<span class='meta'>" + t.minutes + " мин · " + fmtMoney(t.price_per_hour) + "/час</span></span>" +
+          "<span class='cost'>" + fmtMoney(t.cost) + "</span>";
+        list.appendChild(li);
+      }
+      document.getElementById("pay-sum").textContent = fmtMoney(data.total);
+      document.getElementById("pay-net").textContent = "На руки: " + fmtMoney(data.net) + " (−13% НДФЛ)";
+      payResult.hidden = false;
+      payResult.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  </script>
+</body>
+</html>
